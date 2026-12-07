@@ -90,20 +90,46 @@ def feature_predict(bundle):
     return apt, price
 
 
+# ---------------- 기능 2: 예산 대비 구매 가능 여부 ----------------
+def feature_budget(bundle):
+    print("\n=== 기능 2. 예산 대비 구매 가능 여부 ===")
+    apt = ask_apartment(bundle)
+    budget = ask_number("총 예산(억원) (예: 15.5): ", 0.1, 500) * 10000  # 만원 단위
+    price = predict_price(bundle, apt)
+    mae = bundle["mae"]
+    diff = budget - price
+
+    print(f"\n예상 매매가: {format_price(price)}")
+    print(f"내 예산:     {format_price(budget)}")
+    print(f"예산 / 예상가: {budget / price * 100:.1f}%")
+    if diff >= mae:
+        print(f"결과: 구매 가능 (예산이 {format_price(diff)} 남아요)")
+    elif diff >= -mae:
+        print(
+            f"결과: 경계선 (모델 오차 범위 안이에요. "
+            f"{'여유' if diff >= 0 else '부족'} 약 {format_price(abs(diff))})"
+        )
+    else:
+        print(f"결과: 예산 부족 ({format_price(-diff)} 더 필요해요)")
+
+
 def main():
     bundle = load_bundle()
     while True:
         print("\n===== 서울 아파트 가격 예측 서비스 =====")
         print("1. 아파트 예상 가격 예측")
+        print("2. 예산 대비 구매 가능 여부")
         print("0. 종료")
         choice = input("메뉴 선택: ").strip()
         if choice == "1":
             feature_predict(bundle)
+        elif choice == "2":
+            feature_budget(bundle)
         elif choice == "0":
             print("종료합니다.")
             break
         else:
-            print("0 또는 1을 입력해 주세요.")
+            print("0, 1, 2 중에서 입력해 주세요.")
 
 
 if __name__ == "__main__":
