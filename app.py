@@ -113,23 +113,50 @@ def feature_budget(bundle):
         print(f"결과: 예산 부족 ({format_price(-diff)} 더 필요해요)")
 
 
+# ---------------- 기능 3: 구 평균 대비 가격 수준 평가 ----------------
+def feature_compare(bundle):
+    print("\n=== 기능 3. 구 평균 대비 가격 수준 평가 ===")
+    apt = ask_apartment(bundle)
+    price = predict_price(bundle, apt)
+    per_m2 = price / apt["area"]
+
+    gu_medians = bundle["gu_median_price_per_m2"]
+    gu_median = gu_medians[apt["gu"]]
+    ratio = per_m2 / gu_median
+    rank = sorted(gu_medians.values(), reverse=True).index(gu_median) + 1
+
+    print(f"\n예상 매매가: {format_price(price)}")
+    print(f"예상 ㎡당 가격: {format_price(per_m2)}")
+    print(f"{apt['gu']} ㎡당 중위 가격: {format_price(gu_median)} (서울 25개 구 중 {rank}위)")
+    print(f"{apt['gu']} 중위 대비: {ratio * 100:.0f}%")
+    if ratio < 0.85:
+        print("평가: 구 평균보다 저렴한 편이에요")
+    elif ratio <= 1.15:
+        print("평가: 구 평균 수준이에요")
+    else:
+        print("평가: 구 평균보다 비싼 편이에요")
+
+
 def main():
     bundle = load_bundle()
     while True:
         print("\n===== 서울 아파트 가격 예측 서비스 =====")
         print("1. 아파트 예상 가격 예측")
         print("2. 예산 대비 구매 가능 여부")
+        print("3. 구 평균 대비 가격 수준 평가")
         print("0. 종료")
         choice = input("메뉴 선택: ").strip()
         if choice == "1":
             feature_predict(bundle)
         elif choice == "2":
             feature_budget(bundle)
+        elif choice == "3":
+            feature_compare(bundle)
         elif choice == "0":
             print("종료합니다.")
             break
         else:
-            print("0, 1, 2 중에서 입력해 주세요.")
+            print("0, 1, 2, 3 중에서 입력해 주세요.")
 
 
 if __name__ == "__main__":
